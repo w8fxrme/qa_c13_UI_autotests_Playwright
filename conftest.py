@@ -1,17 +1,21 @@
 import os
+
 import pytest
-from playwright.sync_api import Page
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 @pytest.fixture
 def page(browser, request):
-    page = browser.new_page()
+    page = browser.new_page(viewport={"width": 1280, "height": 720})
 
     yield page
 
-    # TODO: если тест завершился с ошибкой, сохранить скриншот
-    # Подсказка: используйте request.node.rep_call.failed
-    # Скриншоты сохраняйте в папку screenshots/
+    rep_call = getattr(request.node, "rep_call", None)
+    if rep_call is not None and rep_call.failed:
+        os.makedirs("screenshots", exist_ok=True)
+        page.screenshot(path=f"screenshots/{request.node.name}.png")
 
     page.close()
 
